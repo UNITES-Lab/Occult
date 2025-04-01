@@ -15,11 +15,19 @@ We examine the expert-parallelized training with 8- and 16- way expert paralleli
 
 ### 8-way expert parallelism (1 node)
 
+Devices: 8 x NVIDIA A6000 Ada
+
 #### Latency Analysis
+
+
 
 #### Performance Analysis
 
+
+
 ### 16-way expert parallelism (2 nodes)
+
+Devices: 2 x 8 x NVIDIA A6000 Ada
 
 #### Latency Analysis
 

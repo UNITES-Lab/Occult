@@ -21,6 +21,8 @@ Devices: 8 x NVIDIA A6000 Ada
 
 <img src="https://github.com/UNITES-Lab/Occult/blob/main/figures/train_deepseek_8_way.svg" alt="Training Latency Analysis for DeepSeek-MoE with 8-way Expert Parallelism" width="600"/>
 
+Caption: We demonstrate the training efficiency of Occult on DeepSeek-MoE (16B) with 8-way expert parallelism on a single node, compared with conventional expert parallelism MegaBlocks. The label "Occult (Pruning, $m$ GPUs)" denotes the $N_d$ value, $\textit{i.e.},$ pruning the expert collaboration for each token so that they only activate experts within $m$ GPUs. We examine the training efficiency of MegaBlocks using both block sparse matrix multiplication and grouped GeMM.
+
 #### Performance Analysis
 
 <table border="0">
@@ -135,6 +137,8 @@ Devices: 8 x NVIDIA A6000 Ada
   </tr>
 </table>
 
+Caption: We validate the effectiveness of the proposed collaboration pruning algorithms in Occult for 8-way expert parallelism with DeepSeek-MoE by evaluating on the popular benchmarks including MMLU, OpenBookQA, MathQA, RACE, and SST-2. The conclusions are similar to 4-way expert parallelism, $\textit{i.e.},$ pruning within 2 GPUs can obtain comparable performance than standard SFT with greatly improved training efficiency.
+
 ### 16-way expert parallelism (2 nodes)
 
 Devices: 2 x 8 x NVIDIA A6000 Ada
@@ -142,6 +146,8 @@ Devices: 2 x 8 x NVIDIA A6000 Ada
 #### Latency Analysis
 
 <img src="https://github.com/UNITES-Lab/Occult/blob/main/figures/train_deepseek_16_way.svg" alt="Training Latency Analysis for DeepSeek-MoE with 8-way Expert Parallelism" width="600"/>
+
+Caption: We demonstrate the training efficiency of Occult on DeepSeek-MoE (16B) with 16-way expert parallelism on 2 nodes, compared with conventional expert parallelism MegaBlocks. In this case, the 64 dynamically-routed experts are scattered on 16 GPUs, $\textit{i.e.}, 4 experts on each GPU$, which is consistent with DeepSeek-V3 (256 dynamically-routed experts and 64-way expert parallelism).
 
 #### Performance Analysis
 
@@ -245,3 +251,5 @@ Devices: 2 x 8 x NVIDIA A6000 Ada
     <td>70.64</td>
   </tr>
 </table>
+
+Caption: We validate the effectiveness of the proposed collaboration pruning algorithms in Occult for 16-way expert parallelism with DeepSeek-MoE by evaluating on the popular benchmarks including MMLU, OpenBookQA, MathQA, RACE, and SST-2. The conclusions are similar to 4-way expert parallelism, $\textit{i.e.},$ pruning within 2 GPUs can obtain comparable performance than standard SFT with greatly improved training efficiency.

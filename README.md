@@ -19,7 +19,7 @@ Devices: 8 x NVIDIA A6000 Ada
 
 #### Latency Analysis
 
-<img src="[path/to/your-image.svg](https://github.com/UNITES-Lab/Occult/blob/main/figures/train_deepseek_8_way.svg)" alt="Training Latency Analysis for DeepSeek-MoE with 8-way Expert Parallelism" width="300"/>
+<img src="https://github.com/UNITES-Lab/Occult/blob/main/figures/train_deepseek_8_way.svg" alt="Training Latency Analysis for DeepSeek-MoE with 8-way Expert Parallelism" width="300"/>
 
 #### Performance Analysis
 
@@ -141,7 +141,7 @@ Devices: 2 x 8 x NVIDIA A6000 Ada
 
 #### Latency Analysis
 
-<img src="[path/to/your-image.svg](https://github.com/UNITES-Lab/Occult/blob/main/figures/train_deepseek_16_way.svg)" alt="Training Latency Analysis for DeepSeek-MoE with 8-way Expert Parallelism" width="300"/>
+<img src="https://github.com/UNITES-Lab/Occult/blob/main/figures/train_deepseek_16_way.svg" alt="Training Latency Analysis for DeepSeek-MoE with 8-way Expert Parallelism" width="300"/>
 
 #### Performance Analysis
 

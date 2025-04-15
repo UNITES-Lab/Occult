@@ -3,7 +3,6 @@ from typing import Any
 from packaging import version
 
 import occult.ops as ops
-from occult import grouped_gemm_util as gg
 from occult.layers import common, mpu
 from occult.layers.arguments import Arguments, InitFn
 

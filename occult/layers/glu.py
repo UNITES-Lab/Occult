@@ -185,52 +185,23 @@ class SparseGLU(torch.nn.Module):
             return w
         return scale_gradient(w, self.gradient_scale)
 
-    def forward(self, x, topo, param_1 = None):
+    def forward(self, x, brim, brim_w):
         w1, v1, w2 = self.scale_grad(self.w1), self.scale_grad(self.v1,), self.scale_grad(self.w2)
         w1, v1, w2 = resolve_dtensor(w1), resolve_dtensor(v1,), resolve_dtensor(w2)
         w1, v1, w2 = w1.reshape(self.num_local_experts, self.num_ffn_hidden_size, self.num_hidden_size), \
                         v1.reshape(self.num_local_experts, self.num_ffn_hidden_size, self.num_hidden_size), \
                         w2.reshape(self.num_local_experts, self.num_ffn_hidden_size, self.num_hidden_size)
+
+        with torch.no_grad():
+            exps_list, tiles_list_sfd, tiles_list_epd, tiles_list_w, exp_bounds = \
+                ops.brim_condense(brim, brim_w)
         
-        tile_t = 128
-        exps_list = []
-        tiles_list_sfd = []
-        tiles_list_epd = []
-        tiles_list_w = []
+        x1, x2 = ops.fused_sfd_to_epd_condense(x, w1.permute(0, 2, 1), v1.permute(0, 2, 1), \
+            exp_bounds, exps_list, tiles_list_sfd, tiles_list_epd)
 
-        sfd_range = torch.arange(topo.shape[0], device=topo.device, dtype=topo.dtype)
-        for e in range(topo.shape[1]):
-            mask = topo[:, e] >= 0
-            epd_tokens = topo[:, e][mask]
-            sfd_tokens = sfd_range[mask]
-            epd_w = param_1[:, e][mask]
-            if (epd_tokens.numel() % tile_t != 0 or epd_tokens.numel() == 0):
-                pad_ids = - torch.ones(tile_t - epd_tokens.numel() % tile_t, \
-                    dtype=topo.dtype, device=topo.device)
-                pad_ws = torch.zeros(tile_t - epd_tokens.numel() % tile_t, \
-                    dtype=param_1.dtype, device=topo.device)
-                epd_tokens = torch.cat((epd_tokens, pad_ids), dim=0)
-                sfd_tokens = torch.cat((sfd_tokens, pad_ids), dim=0)
-                epd_w = torch.cat((epd_w, pad_ws), dim=0)
-            if (epd_tokens.numel() > 0):
-                tiles_list_sfd.append(sfd_tokens.reshape(-1, tile_t))
-                tiles_list_epd.append(epd_tokens.reshape(-1, tile_t))
-                tiles_list_w.append(epd_w.reshape(-1, tile_t))
-                exps_list.append((e * torch.ones(tiles_list_sfd[-1].shape[0], \
-                    device=sfd_tokens.device)).to(torch.int16))
+        x1 = torch.mul(self.args.activation_fn(x1), x2)
 
-            exps_list = torch.cat(tuple(exps_list), dim=0)
-            tiles_list_sfd = torch.cat(tuple(tiles_list_sfd), dim=0)
-            tiles_list_epd = torch.cat(tuple(tiles_list_epd), dim=0)
-            tiles_list_w = torch.cat(tuple(tiles_list_w), dim=0)
+        y = ops.epd_to_sfd_condense(x1, w2, x.shape[0], \
+            exp_bounds, exps_list, tiles_list_sfd, tiles_list_epd, tiles_list_w)
 
-            x1, x2 = ops.fused_sfd_to_epd_condense(x, w1.permute(0, 2, 1), v1.permute(0, 2, 1), \
-                    exps_list, tiles_list_sfd, tiles_list_epd)
-
-            x1 = torch.mul(self.args.activation_fn(x1), x2)
-
-            y = ops.epd_to_sfd_condense(x1, w2, x.shape[0], \
-                    exps_list, tiles_list_sfd, tiles_list_epd, tiles_list_w)
-
-            return y
-
+        return y

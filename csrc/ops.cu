@@ -4,6 +4,7 @@
 #include "post_combine.h"
 #include "graph.h"
 #include "re_rout.h"
+#include "condense.h"
 
 #include <torch/extension.h>
 
@@ -30,6 +31,7 @@ PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
   m.def("build_collaborate_graph", &build_collaborate_graph, "(test)");
   m.def("rerouting_dist", &rerouting_dist, "(test)");
   m.def("rerouting_topk", &rerouting_topk, "(test)");
+  m.def("brim_condense", &brim_condense, "brim condense");
 }
 
 }  // namespace occult

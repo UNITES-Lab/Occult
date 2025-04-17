@@ -15,6 +15,7 @@ from occult.ops.graph import count_freq
 from occult.ops.graph import re_routing_top_k
 from occult.ops.graph import re_routing_dist
 from occult.ops.graph import sim_based_routing
+from occult.ops.brim_condense import brim_condense
 
 __all__ = [
     'pre_dispatch',
@@ -34,4 +35,5 @@ __all__ = [
     're_routing_top_k',
     're_routing_dist',
     'sim_based_routing',
+    'brim_condense'
 ]

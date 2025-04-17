@@ -4,7 +4,7 @@ from typing import Any, Optional, Tuple
 # extensions. Otherwise libc10.so cannot be found.
 import torch
 
-from megablocks.backend import kernels_mm_condense
+from occult.backend import kernels_mm_condense
 
 # NOTE: Does not support gradients.
 class FusedSfd2EpdCondenseOp(torch.autograd.Function):
